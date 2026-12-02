@@ -16,7 +16,7 @@ def parse_dump(filename):
 
 
 def extract_section(body, header):
-    m = re.search(rf"--- {re.escape(header)} ---\n(.*?)(?:\n--- [A-Z0-9_ /.-]+ ---|$)", body, re.S)
+    m = re.search(rf"--- {re.escape(header)} ---\n?(.*?)(?=\n?--- [A-Z0-9_ /.-]+ ---|$)", body, re.S)
     return m.group(1).strip() if m else ""
 
 

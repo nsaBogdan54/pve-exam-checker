@@ -23,3 +23,7 @@ RTR_USER_ROLE = "admin"
 SSH_PORT = "2027"
 SSH_MAX_TRIES = "2"
 SSH_BANNER = "Authorized access only"
+
+# 5. Часовые пояса (Пункт 11)
+LINUX_TIMEZONE = "Asia/Yekaterinburg"
+RTR_TIMEZONE = "utc+5"

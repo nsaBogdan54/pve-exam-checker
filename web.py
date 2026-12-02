@@ -49,8 +49,8 @@ document.addEventListener('click',function(){
   var m=document.getElementById('varMenu');
   if(m)m.style.display='none';
 });
-var btn=document.getElementById('checkBtn');
-if(btn){btn.addEventListener('click',function(){this.disabled=true;this.textContent='Проверка...'});}
+var frm=document.querySelector('form[action="/check"]');
+if(frm){frm.addEventListener('submit',function(){var b=document.getElementById('checkBtn');if(b){b.disabled=true;b.textContent='Проверка...';}});}
 """
 
 JS_COUNTDOWN = """
@@ -269,9 +269,41 @@ def render_editor(mod, vname, content, error_msg=""):
     return page(body, mod=mod, pool=state["pool"] or "", variant=vname)
 
 
+import requests
+import urllib3
+from config import PROXMOX_HOST, PVE_USER, PVE_PASS
+
+urllib3.disable_warnings()
+
+
+def check_vms_running(pool):
+    base = f"https://{PROXMOX_HOST}:8006/api2/json"
+    r = requests.post(f"{base}/access/ticket", data={"username": PVE_USER, "password": PVE_PASS}, verify=False, timeout=5)
+    r.raise_for_status()
+    cookies = {"PVEAuthCookie": r.json()["data"]["ticket"]}
+    res = requests.get(f"{base}/cluster/resources?type=vm", cookies=cookies, verify=False, timeout=5).json()
+    vms = [
+        v for v in res.get("data", [])
+        if v.get("type") == "qemu"
+        and v.get("pool") == pool
+        and "chkstset" not in v.get("name", "").lower()
+        and "checkstud" not in v.get("name", "").lower()
+    ]
+    if not vms:
+        return False, f"Пул '{pool}' не найден или в нём нет виртуальных машин."
+    stopped = [f"• {v.get('name')} (VMID {v.get('vmid')}) — статус: {v.get('status')}" for v in sorted(vms, key=lambda x: x.get("vmid", 0)) if v.get("status") != "running"]
+    if stopped:
+        return False, "Не все виртуальные машины стенда запущены! Сначала запустите все ВМ в пуле:\n\n" + "\n".join(stopped)
+    return True, ""
+
+
 def worker(mod, pool, variant):
     cfg = get_mod_cfg(mod)
     try:
+        ok, warn_msg = check_vms_running(pool)
+        if not ok:
+            state["html"] = page('<div class="error">⚠️ ' + html.escape(warn_msg) + '</div>', mod=mod, pool=pool, variant=variant)
+            return
         out, err, rc = run_check(mod, pool, variant)
         dump_file = os.path.join(ROOT, "dumps", pool, f"latest_{pool}.txt")
         dump_text = ""

@@ -82,13 +82,19 @@ def run(machines, var):
         check(ext_ok, f"Пункт 10 (DNS): с {client} работает пересылка внешних доменов (ya.ru)", f"Пункт 10 (DNS): не работает пересылка внешних доменов с {client}")
 
     # Пункт 11: Часовой пояс
-    expected_tz = machines.get("ISP", {}).get("timezone", "")
+    exp_linux_tz = getattr(var, "LINUX_TIMEZONE", "Asia/Yekaterinburg")
+    exp_rtr_tz = getattr(var, "RTR_TIMEZONE", "utc+5")
+
     for dev in ("ISP", "HQ-SRV", "HQ-CLI", "BR-FW", "BR-SRV"):
-        tz = machines.get(dev, {}).get("timezone", "")
-        check(bool(tz) and tz == expected_tz, f"Пункт 11 (Время): {dev} часовой пояс {tz}", f"Пункт 11 (Время): {dev} часовой пояс '{tz}' отличается от '{expected_tz}'")
+        tz = machines.get(dev, {}).get("timezone", "").strip()
+        check(tz.lower() == exp_linux_tz.lower(),
+              f"Пункт 11 (Время): {dev} часовой пояс {tz}",
+              f"Пункт 11 (Время): {dev} часовой пояс '{tz}' отличается от '{exp_linux_tz}'")
 
     for rtr in ("HQ-RTR", "BR-RTR"):
-        tz = machines.get(rtr, {}).get("timezone", "")
-        check(bool(tz), f"Пункт 11 (Время): {rtr} часовой пояс задан ({tz})", f"Пункт 11 (Время): на {rtr} не задан ntp timezone")
+        tz = machines.get(rtr, {}).get("timezone", "").strip()
+        check(tz.lower() == exp_rtr_tz.lower(),
+              f"Пункт 11 (Время): {rtr} часовой пояс {tz}",
+              f"Пункт 11 (Время): {rtr} часовой пояс '{tz}' != '{exp_rtr_tz}'")
 
     return "Пункты 4, 6, 7, 9, 10, 11: Сетевые службы, DNS и время", passed, failed

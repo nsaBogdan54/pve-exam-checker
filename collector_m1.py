@@ -159,7 +159,7 @@ def build_linux_cmd(vm_name, var):
         u = var.LINUX_USER
         parts.append(f"echo '--- USER SSHUSER ---' && (id {u} 2>/dev/null || echo 'NO_USER') && (sudo -l -U {u} 2>/dev/null || true)")
         parts.append("echo '--- SSHD CONFIG ---' && (sshd -T 2>/dev/null | grep -E '^(port|allowusers|maxauthtries|banner) ')")
-        parts.append("echo '--- SSH BANNER ---' && (B=$(sshd -T 2>/dev/null | awk '/^banner /{print $2}'); [ -n \"$B\" ] && [ \"$B\" != \"none\" ] && cat \"$B\" 2>/dev/null)")
+        parts.append("echo '--- SSH BANNER ---' && (B=$(sshd -T 2>/dev/null | awk '/^banner /{print $2}'); [ -n \"$B\" ] && [ \"$B\" != \"none\" ] && cat \"$B\" 2>/dev/null || true)")
     if "HQ-SRV" in n:
         port53_script = (
             "import socket\n"
