@@ -4,6 +4,8 @@
 
 Modular Python tool for automated inspection, unified configuration dumping, and grading of **Proxmox VE** demonstration exam labs (`de2027`, Modules 1–4) across **ALT Linux** and **EcoRouterOS** nodes, complete with a zero-dependency Web UI.
 
+![Web UI Preview](docs/preview2.png)
+
 ## Key Features
 
 - **Unified Configuration Collector (`Config` Tab / `collector_all.py`):** Dumps clean configurations across all 7 lab VMs covering Modules 1–4 (network, OSPF/GRE/NAT, DNS/DHCP, RAID/NFS, Samba DC, Ansible, Docker, Nginx/SSL/Basic Auth, Fail2ban, Atop, CUPS, Bacula, ACL, systemd timers, PAM limits, and journald remote upload) without running redundant connectivity probes.
