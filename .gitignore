@@ -1,0 +1,14 @@
+config.py
+dumps/
+tmp/
+*.log
+__pycache__/
+*.pyc
+.ssh/
+.bash*
+.viminfo
+.gitconfig
+.i18n
+.rpmmacros
+.tcshrc
+.z*
